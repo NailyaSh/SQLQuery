@@ -1,0 +1,121 @@
+﻿/* Create database */
+CREATE DATABASE Hotel;
+GO
+
+ALTER AUTHORIZATION ON DATABASE::[Hotel] TO [SA]
+
+/* Change to the Hotel database */
+USE Hotel;
+GO 
+
+/* Create tables */
+CREATE TABLE ROOM (
+    NUM_ROOM int NOT NULL,
+    TYPE nvarchar(50) NOT NULL,
+	BED int NOT NULL,
+	COST int NOT NULL,
+	CONDITION nvarchar(50) NOT NULL,
+	ID_KEY int NOT NULL,
+	constraint NUM_ROOM_PK primary key (NUM_ROOM)
+);
+
+CREATE TABLE ROOMER (
+    ID_ROOMER int IDENTITY NOT NULL,
+	SURNAME nvarchar(50) NOT NULL,
+	NAME nvarchar(50) NOT NULL,
+	PATRONYMIC nvarchar(50) NOT NULL,
+	PASSPORT char(10) NOT NULL,
+	PHONE char(11) NOT NULL,
+	constraint ID_ROOMER_PK primary key (ID_ROOMER)
+);
+
+CREATE TABLE REG_JOURNAL (
+    ID_JOURNAL int IDENTITY NOT NULL,
+    REG_TIME time(0) NOT NULL,
+	ID_ROOMER int NOT NULL,
+	NUM_ROOM int NOT NULL,
+	ENTRY char(10) NOT NULL,
+	DEPARTURE char(10) NOT NULL,
+	constraint ID_JOURNAL_PK primary key (ID_JOURNAL),
+	constraint ID_ROOMER_FK foreign key (ID_ROOMER) references ROOMER (ID_ROOMER),
+	constraint NUM_ROOM_FK foreign key (NUM_ROOM) references ROOM (NUM_ROOM)
+);
+
+CREATE TABLE ADMIN (
+    ID_ADMIN int IDENTITY NOT NULL,
+    FIO_ADMIN nvarchar(50) NOT NULL,
+	ID_JOURNAL int NOT NULL,
+	constraint ID_ADMIN_PK primary key (ID_ADMIN),
+	constraint ID_JOURNAL_FK foreign key (ID_JOURNAL) references REG_JOURNAL (ID_JOURNAL)
+);
+GO
+
+/* смотрим свойства созданной БД */
+EXEC sp_helpdb Hotel;
+/* смотрим свойства таблицы */
+EXEC sp_help REG_JOURNAL;
+
+/*добавляем условие-проверку для количества спальных мест*/
+ALTER TABLE ROOM ADD CONSTRAINT CheckBed CHECK (BED LIKE '[1-4]');
+
+/* заполняем данные таблиц*/
+/* таблица номеров*/
+INSERT INTO ROOM (NUM_ROOM, TYPE, BED, COST, CONDITION, ID_KEY) 
+VALUES (101, N'Люкс', 1, 10500, N'Занят', 15);
+INSERT INTO ROOM (NUM_ROOM, TYPE, BED, COST, CONDITION, ID_KEY) 
+VALUES (102, N'Полулюкс', 1, 9500, N'Свободен', 16);
+INSERT INTO ROOM (NUM_ROOM, TYPE, BED, COST, CONDITION, ID_KEY) 
+VALUES (103, N'Обычный номер', 1, 8500, N'Свободен', 17);
+
+INSERT INTO ROOM (NUM_ROOM, TYPE, BED, COST, CONDITION, ID_KEY) 
+VALUES (201, N'Люкс', 2, 12500, N'Свободен', 27);
+INSERT INTO ROOM (NUM_ROOM, TYPE, BED, COST, CONDITION, ID_KEY) 
+VALUES (202, N'Полулюкс', 2, 11500, N'Занят', 28);
+INSERT INTO ROOM (NUM_ROOM, TYPE, BED, COST, CONDITION, ID_KEY) 
+VALUES (203, N'Обычный номер', 2, 10500, N'Занят', 29);
+
+INSERT INTO ROOM (NUM_ROOM, TYPE, BED, COST, CONDITION, ID_KEY) 
+VALUES (301, N'Люкс', 3, 14500, N'Занят', 31);
+INSERT INTO ROOM (NUM_ROOM, TYPE, BED, COST, CONDITION, ID_KEY) 
+VALUES (302, N'Полулюкс', 3, 13500, N'Свободен', 32);
+INSERT INTO ROOM (NUM_ROOM, TYPE, BED, COST, CONDITION, ID_KEY) 
+VALUES (303, N'Обычный номер', 3, 12500, N'Свободен', 33);
+
+INSERT INTO ROOM (NUM_ROOM, TYPE, BED, COST, CONDITION, ID_KEY) 
+VALUES (401, N'Люкс', 4, 16500, N'Свободен', 45);
+INSERT INTO ROOM (NUM_ROOM, TYPE, BED, COST, CONDITION, ID_KEY) 
+VALUES (402, N'Полулюкс', 4, 15500, N'Свободен', 46);
+INSERT INTO ROOM (NUM_ROOM, TYPE, BED, COST, CONDITION, ID_KEY) 
+VALUES (403, N'Обычный номер', 4, 14500, N'Свободен', 47);
+
+/* таблица постояльцев*/
+INSERT INTO ROOMER (SURNAME, NAME,  PATRONYMIC, PASSPORT, PHONE)
+VALUES (N'Корелев', N'Егор', N'Михайлович', N'7845678369', N'89600786987');
+INSERT INTO ROOMER (SURNAME, NAME, PATRONYMIC, PASSPORT, PHONE)
+VALUES (N'Митин', N'Никита', N'Романович', N'7233783693', N'89600780666');
+INSERT INTO ROOMER (SURNAME, NAME, PATRONYMIC, PASSPORT, PHONE)
+VALUES (N'Митрофанова', N'Анастасия', N'Павловна', N'4515675069', N'89655786181');
+INSERT INTO ROOMER (SURNAME, NAME, PATRONYMIC, PASSPORT, PHONE)
+VALUES (N'Шарипова', N'Лейла', N'Робертовна', N'7905578361', N'89656722985');
+
+/* таблица регистрационного журнала*/
+INSERT INTO REG_JOURNAL (REG_TIME, ID_ROOMER, NUM_ROOM, ENTRY, DEPARTURE)
+VALUES (N'10:55:46', 1, 101, N'2022-09-01', N'2022-09-11');
+INSERT INTO REG_JOURNAL (REG_TIME, ID_ROOMER, NUM_ROOM, ENTRY, DEPARTURE)
+VALUES (N'22:02:26', 2, 202, N'2022-09-04', N'2022-09-17');
+INSERT INTO REG_JOURNAL (REG_TIME, ID_ROOMER, NUM_ROOM, ENTRY, DEPARTURE)
+VALUES (N'10:05:22', 3, 203, N'2022-10-01', N'2022-10-10');
+INSERT INTO REG_JOURNAL (REG_TIME, ID_ROOMER, NUM_ROOM, ENTRY, DEPARTURE)
+VALUES (N'14:52:16', 4, 301, N'2022-09-25', N'2022-10-03');
+
+/* таблица администраторов*/
+INSERT INTO ADMIN (FIO_ADMIN, ID_JOURNAL) VALUES (N'Котин Алексей Владимирович', 1);
+INSERT INTO ADMIN (FIO_ADMIN, ID_JOURNAL) VALUES (N'Витязева Мария Олеговна', 2);
+INSERT INTO ADMIN (FIO_ADMIN, ID_JOURNAL) VALUES (N'Романова Александра Артемовна', 3);
+INSERT INTO ADMIN (FIO_ADMIN, ID_JOURNAL) VALUES (N'Романова Александра Артемовна', 4);
+
+/* удаление базы данных */
+USE master;  
+GO  
+DROP DATABASE Hotel;  
+GO  
